@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff8f3" />
+  <meta name="description" content="Controle o estoque da sua casa e organize as compras do supermercado em um só lugar." />
+  <title>Lista Fácil — Minha Casa &amp; Supermercado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Lista Fácil início">
+        <span class="brand-icon">✓</span><span>lista<span class="brand-light">fácil</span></span>
+      </a>
+
+      <div class="side-label">SEUS AMBIENTES</div>
+      <button class="nav-item active" id="navPantry" data-view="pantry">
+        <span>🏠</span> Minha Casa <b id="pantryAlertCount" hidden>0</b>
+      </button>
+      <button class="nav-item" id="navShopping" data-view="shopping">
+        <span>🛒</span> Supermercado <b id="listCount">0</b>
+      </button>
+
+      <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+        <span id="themeIcon">🌙</span> <span id="themeLabel">Modo escuro</span>
+      </button>
+
+      <div class="sidebar-tip"><span>✦</span><strong>Dica:</strong><br>marque o que está acabando e envie direto para a lista de compras.</div>
+      <div class="side-footer">Seus dados ficam salvos<br>neste dispositivo.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow" id="viewEyebrow">MINHA CASA</div>
+          <h1 id="viewTitle">O que você tem<br class="mobile-break"> em casa?</h1>
+        </div>
+        <div class="topbar-actions" id="pantryTopActions">
+          <button class="soft-btn" id="pantryAddMissingBtn">📤 Enviar faltantes p/ lista</button>
+        </div>
+        <div class="topbar-actions" id="shoppingTopActions" hidden>
+          <button class="primary-btn" id="newListBtn"><span>＋</span> Nova lista</button>
+        </div>
+      </header>
+
+      <!-- ===================== MINHA CASA ===================== -->
+      <section id="pantryView">
+        <form class="add-form" id="pantryAddForm">
+          <div class="field-main"><label for="pantryItemName">Produto</label><input id="pantryItemName" autocomplete="off" placeholder="Ex.: Arroz, sabão em pó..." required maxlength="60"></div>
+          <div class="field-small"><label for="pantryItemCategory">Categoria</label>
+            <select id="pantryItemCategory">
+              <option>Mercearia</option><option>Hortifruti</option><option>Limpeza</option><option>Higiene</option><option>Bebidas</option><option>Outros</option>
+            </select>
+          </div>
+          <div class="field-small"><label for="pantryItemUnit">Unidade</label>
+            <select id="pantryItemUnit">
+              <option value="un">un</option><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="pacote">pacote</option><option value="caixa">caixa</option>
+            </select>
+          </div>
+          <div class="field-small qty-field">
+            <label for="pantryItemQty">Qtd.</label>
+            <div class="qty-stepper">
+              <button type="button" class="qty-btn" data-step="-1" data-target="pantryItemQty">−</button>
+              <input id="pantryItemQty" inputmode="decimal" value="1">
+              <button type="button" class="qty-btn" data-step="1" data-target="pantryItemQty">＋</button>
+            </div>
+          </div>
+          <button class="primary-btn add-btn" type="submit">＋ Adicionar</button>
+        </form>
+
+        <div class="items-heading">
+          <div><h3>Itens de casa</h3><span id="pantryCount">0 itens</span></div>
+          <div class="filters" id="pantryCategoryFilters" role="group" aria-label="Filtrar por categoria">
+            <button class="filter active" data-cat="all">Todos</button>
+          </div>
+        </div>
+        <div class="filters status-filters" id="pantryStatusFilters" role="group" aria-label="Filtrar por situação">
+          <button class="filter active" data-status="all">Todos</button>
+          <button class="filter" data-status="tem">🟢 Tem</button>
+          <button class="filter" data-status="acabando">🟡 Acabando</button>
+          <button class="filter" data-status="falta">🔴 Falta</button>
+        </div>
+
+        <div id="pantryContainer"></div>
+        <div class="detail-empty" id="emptyPantry"><span>🧺</span><strong>Sua casa ainda está vazia por aqui</strong><p>Cadastre o primeiro produto acima para começar a controlar seu estoque.</p></div>
+
+        <div class="toolbar-row">
+          <button class="soft-btn" id="pantryShareBtn">↗ Compartilhar</button>
+          <button class="soft-btn" id="pantryPrintBtn">🖨 Imprimir</button>
+          <button class="soft-btn" id="pantryPngBtn">🖼 Salvar imagem</button>
+        </div>
+      </section>
+
+      <!-- ===================== SUPERMERCADO: GRADE ===================== -->
+      <section id="listsView" hidden>
+        <div class="list-grid" id="listGrid"></div>
+        <div class="empty-state" id="emptyLists" hidden>
+          <div class="empty-illustration">🛒</div><h3>Vamos começar?</h3>
+          <p>Crie sua primeira lista de compras.</p>
+          <button class="primary-btn" id="emptyNewList">＋ Criar minha primeira lista</button>
+        </div>
+      </section>
+
+      <!-- ===================== SUPERMERCADO: DETALHE ===================== -->
+      <section id="detailView" hidden>
+        <div class="detail-toolbar">
+          <button class="back-btn" id="backBtn">← Todas as listas</button>
+          <div class="detail-actions">
+            <button class="soft-btn" id="shareBtn">↗ Compartilhar</button>
+            <button class="soft-btn" id="printBtn">🖨 Imprimir</button>
+            <button class="soft-btn" id="pngBtn">🖼 Imagem</button>
+            <button class="icon-btn danger" id="deleteListBtn" title="Excluir lista">⌫</button>
+          </div>
+        </div>
+
+        <div class="progress-card">
+          <div class="progress-top"><div><span class="eyebrow">PROGRESSO DA COMPRA</span><h2 id="detailTitle"></h2></div><div class="progress-number" id="progressNumber">0%</div></div>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <div class="progress-caption" id="progressCaption">0 de 0 itens resolvidos</div>
+          <div class="total-row">
+            <div><span class="total-label">Total gasto</span><strong id="totalSpent">R$ 0,00</strong></div>
+            <div><span class="total-label">Total estimado</span><strong id="totalEstimated">R$ 0,00</strong></div>
+          </div>
+        </div>
+
+        <form class="add-form" id="addForm">
+          <div class="field-main"><label for="itemName">O que você precisa comprar?</label><input id="itemName" autocomplete="off" placeholder="Ex.: Café, pão, detergente..." required maxlength="80"></div>
+          <div class="field-small"><label for="itemCategory">Categoria</label>
+            <select id="itemCategory"><option>Mercearia</option><option>Hortifruti</option><option>Limpeza</option><option>Higiene</option><option>Bebidas</option><option>Outros</option></select>
+          </div>
+          <div class="field-small"><label for="itemUnit">Unidade</label>
+            <select id="itemUnit"><option value="un">un</option><option value="kg">kg</option><option value="g">g</option><option value="L">L</option><option value="ml">ml</option><option value="pacote">pacote</option><option value="caixa">caixa</option></select>
+          </div>
+          <div class="field-small qty-field">
+            <label for="itemQty">Qtd.</label>
+            <div class="qty-stepper">
+              <button type="button" class="qty-btn" data-step="-1" data-target="itemQty">−</button>
+              <input id="itemQty" inputmode="decimal" value="1">
+              <button type="button" class="qty-btn" data-step="1" data-target="itemQty">＋</button>
+            </div>
+          </div>
+          <div class="field-small"><label for="itemPrice">Preço</label><input id="itemPrice" inputmode="decimal" placeholder="R$ 0,00"></div>
+          <button class="primary-btn add-btn" type="submit">＋ Adicionar</button>
+        </form>
+
+        <div class="items-heading">
+          <div><h3>Itens da lista</h3><span id="itemsCount">0 itens</span></div>
+          <div class="filters" id="categoryFilters" role="group" aria-label="Filtrar itens por categoria">
+            <button class="filter active" data-filter="all">Todos</button>
+          </div>
+        </div>
+        <div id="itemsContainer"></div>
+        <div class="detail-empty" id="emptyItems"><span>🥬</span><strong>Sua lista está vazia</strong><p>Adicione o primeiro item acima.</p></div>
+        <div class="clear-row"><button id="clearDoneBtn" class="text-btn">Limpar itens resolvidos</button></div>
+      </section>
+
+      <footer>Feito para facilitar sua rotina <span>♥</span></footer>
+    </main>
+  </div>
+
+  <!-- Dialog: nova lista -->
+  <dialog id="listDialog">
+    <form method="dialog" id="listForm">
+      <button class="dialog-close" value="cancel" aria-label="Fechar">×</button>
+      <div class="dialog-icon">＋</div><h2>Nova lista</h2><p>Dê um nome para sua próxima compra.</p>
+      <label for="listName">Nome da lista</label><input id="listName" placeholder="Ex.: Compras do mês" maxlength="45" required>
+      <div class="dialog-buttons"><button class="soft-btn" value="cancel">Cancelar</button><button class="primary-btn" value="default">Criar lista</button></div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: escolher lista de destino (envio em lote da Minha Casa) -->
+  <dialog id="chooseListDialog">
+    <form method="dialog" id="chooseListForm">
+      <button class="dialog-close" value="cancel" aria-label="Fechar">×</button>
+      <div class="dialog-icon">📤</div><h2>Enviar para a lista</h2>
+      <p id="chooseListSummary">Itens em falta ou acabando serão enviados.</p>
+      <label for="chooseListSelect">Lista existente</label>
+      <select id="chooseListSelect"><option value="">— Nenhuma —</option></select>
+      <label for="chooseListNewName">ou criar nova lista</label>
+      <input id="chooseListNewName" placeholder="Ex.: Compras da semana" maxlength="45">
+      <div class="dialog-buttons"><button class="soft-btn" value="cancel">Cancelar</button><button class="primary-btn" value="default">Enviar itens</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Área usada só na impressão -->
+  <div id="printArea"></div>
+  <canvas id="pngCanvas" hidden></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
